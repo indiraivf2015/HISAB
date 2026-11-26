@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f4f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1016" media="(prefers-color-scheme: dark)">
+  <title>{{#if title}}{{title}} · {{/if}}Hisaab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  {{#if bare}}
+    <main id="main" class="auth">
+      <div class="auth-card">
+        {{> flash}}
+        {{{body}}}
+      </div>
+    </main>
+  {{else}}
+    {{> nav}}
+    <main id="main" class="page">
+      {{> flash}}
+      {{{body}}}
+    </main>
+  {{/if}}
+</body>
+</html>

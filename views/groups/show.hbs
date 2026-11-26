@@ -1,0 +1,150 @@
+<p class="crumbs"><a href="/groups">Groups</a></p>
+
+<section class="card hero">
+  <div class="hero-id">
+    <span class="tile tile-lg h-{{hue group.name}}" aria-hidden="true">{{initial group.name}}</span>
+    <div>
+      <h1>{{group.name}}</h1>
+      <span class="pill {{me.tone}}">{{me.text}}{{#if me.amountMinor}} <span class="amt">{{money me.amountMinor}}</span>{{/if}}</span>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="/groups/{{group.id}}/expenses/new"><span aria-hidden="true">+</span> Add expense</a>
+    <a class="btn soft" href="/groups/{{group.id}}/settle">Settle up</a>
+  </div>
+</section>
+
+<section id="share" class="card" aria-labelledby="share-h">
+  <div class="card-head">
+    <h2 id="share-h">Invite with a link</h2>
+    <form method="post" action="/groups/{{group.id}}/invite/reset">
+      {{> csrf}}
+      <button type="submit" class="linkish small" title="Make a new link. The current one stops working.">Reset link</button>
+    </form>
+  </div>
+  <div class="share">
+    <label for="share-url" class="vh">Share link</label>
+    <input type="text" id="share-url" value="{{shareUrl}}" readonly data-select-all>
+    <button type="button" class="primary" data-copy="#share-url" hidden>Copy link</button>
+  </div>
+  <p class="hint">Anyone who opens it has to log in with an account your admin created, then they can join with one click.</p>
+</section>
+
+<section class="card flush" aria-labelledby="bal-h">
+  <div class="card-head">
+    <h2 id="bal-h">Balances</h2>
+    <span class="aside">{{#if group.simplifyDebts}}simplified{{else}}per expense{{/if}}</span>
+  </div>
+  {{#if settled}}
+    <div class="empty"><span class="icon" aria-hidden="true">✓</span><strong>Everyone is settled up.</strong><p>Nothing to pay back in this group.</p></div>
+  {{else}}
+    <ul class="list">
+      {{#each myLines}}{{> balance-line}}{{/each}}
+      {{#each otherLines}}{{> balance-line}}{{/each}}
+    </ul>
+  {{/if}}
+</section>
+
+<section class="card flush" aria-labelledby="exp-h">
+  <div class="card-head">
+    <h2 id="exp-h">Expenses</h2>
+    <a class="small" href="/groups/{{group.id}}/export.csv">Export CSV</a>
+  </div>
+
+  <details class="panel in-card"{{#if filtered}} open{{/if}}>
+    <summary>{{#if filtered}}Filters on{{else}}Search &amp; filter{{/if}}</summary>
+    <div class="panel-body">
+      <form method="get" action="/groups/{{group.id}}" class="filters" role="search" aria-label="Filter expenses">
+        <div>
+          <label for="q">Search</label>
+          <input type="search" id="q" name="q" value="{{filters.q}}" placeholder="Description or notes">
+        </div>
+        <div>
+          <label for="category">Category</label>
+          <select id="category" name="category">
+            <option value="">Any</option>
+            {{#each categories}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{value}}</option>{{/each}}
+          </select>
+        </div>
+        <div class="dates">
+          <div><label for="from">From</label><input type="date" id="from" name="from" value="{{filters.from}}"></div>
+          <div><label for="to">To</label><input type="date" id="to" name="to" value="{{filters.to}}"></div>
+        </div>
+        <div class="bar">
+          <label class="check" for="deleted"><input type="checkbox" id="deleted" name="deleted" value="1"{{#if filters.deleted}} checked{{/if}}> Show deleted</label>
+          <button type="submit" class="sm">Apply</button>
+          {{#if filtered}}<a class="small" href="/groups/{{group.id}}">Clear</a>{{/if}}
+        </div>
+      </form>
+    </div>
+  </details>
+
+  {{#if hasExpenses}}
+    {{#each months}}
+      <h3 class="month">{{label}}</h3>
+      <ul class="exp-list">
+        {{#each items}}{{> expense-row}}{{/each}}
+      </ul>
+    {{/each}}
+  {{else}}
+    {{#if filtered}}
+      <div class="empty"><span class="icon" aria-hidden="true">?</span><strong>Nothing matches</strong><p><a href="/groups/{{group.id}}">Clear the filters</a> to see everything.</p></div>
+    {{else}}
+      <div class="empty">
+        <span class="icon" aria-hidden="true">₹</span>
+        <strong>No expenses yet</strong>
+        <p>Add the first one and Hisaab will work out who owes whom.</p>
+        <a class="btn primary" href="/groups/{{group.id}}/expenses/new">Add the first expense</a>
+      </div>
+    {{/if}}
+  {{/if}}
+</section>
+
+<section id="members" class="card flush" aria-labelledby="mem-h">
+  <div class="card-head"><h2 id="mem-h">Members</h2><span class="aside">{{pluralize members.length "person" "people"}}</span></div>
+  <ul class="list">
+    {{#each members}}
+      <li>
+        {{avatar name}}
+        <span class="grow">
+          <span class="title">{{name}}</span>{{#if isMe}} <span class="muted">(you)</span>{{/if}}{{#unless isActive}}<span class="tag">deactivated</span>{{/unless}}
+          <span class="sub">{{balance.text}}{{#if balance.amountMinor}} <span class="amt {{balance.tone}}">{{money balance.amountMinor}}</span>{{/if}}</span>
+        </span>
+        <a class="act-link" href="/groups/{{../group.id}}/members/{{id}}/remove">{{#if isMe}}Leave{{else}}Remove{{/if}}</a>
+      </li>
+    {{/each}}
+  </ul>
+  {{#if candidates.length}}
+    <div class="card-body">
+      <form method="post" action="/groups/{{group.id}}/members" class="inline-form">
+        {{> csrf}}
+        <label for="add-user" class="vh">Person to add</label>
+        <select id="add-user" name="userId" required>
+          <option value="">Add someone…</option>
+          {{#each candidates}}<option value="{{id}}">{{name}} ({{email}})</option>{{/each}}
+        </select>
+        <button type="submit" class="soft">Add</button>
+      </form>
+    </div>
+  {{/if}}
+</section>
+
+<section class="card" aria-labelledby="set-h">
+  <div class="card-head"><h2 id="set-h">Settings</h2></div>
+  <form method="post" action="/groups/{{group.id}}/settings" class="stack">
+    {{> csrf}}
+    <div class="field">
+      <label for="g-name">Group name</label>
+      <input type="text" id="g-name" name="name" value="{{group.name}}" maxlength="80" required>
+    </div>
+    <div>
+      <label class="switch" for="simplify">
+        <input type="checkbox" id="simplify" name="simplify" value="1"{{#if group.simplifyDebts}} checked{{/if}} aria-describedby="simplify-hint">
+        <span class="track" aria-hidden="true"></span>
+        Simplify debts
+      </label>
+      <p class="hint" id="simplify-hint">Combines debts so the group needs as few payments as possible. If A owes B and B owes C, A pays C directly. Nobody pays more or less overall.</p>
+    </div>
+    <div class="form-actions"><button type="submit">Save settings</button></div>
+  </form>
+</section>

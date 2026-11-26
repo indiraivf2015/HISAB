@@ -1,0 +1,22 @@
+<header class="topbar">
+  <div class="topbar-in">
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">₹</span>Hisaab</a>
+    {{#if currentUser}}
+      <nav class="nav" aria-label="Main">
+        <a href="/"{{#if (eq nav "home")}} aria-current="page"{{/if}}>Home</a>
+        <a href="/groups"{{#if (eq nav "groups")}} aria-current="page"{{/if}}>Groups</a>
+        <a href="/activity"{{#if (eq nav "activity")}} aria-current="page"{{/if}}>Activity</a>
+        {{#if isAdmin}}<a href="/admin/users"{{#if (eq nav "admin")}} aria-current="page"{{/if}}>Admin</a>{{/if}}
+      </nav>
+      <div class="user">
+        <a href="/change-password" class="user-link" title="Change your password">
+          {{avatar currentUser.name "sm"}}<span class="user-name">{{currentUser.name}}</span>
+        </a>
+        <form method="post" action="/logout">
+          {{> csrf}}
+          <button type="submit" class="linkish">Log out</button>
+        </form>
+      </div>
+    {{/if}}
+  </div>
+</header>

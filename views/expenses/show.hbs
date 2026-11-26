@@ -1,0 +1,100 @@
+<p class="crumbs"><a href="/groups/{{group.id}}">{{group.name}}</a></p>
+
+{{#if deleted}}
+  <div class="notice" role="status">
+    <span>This {{#if isPayment}}payment{{else}}expense{{/if}} was deleted {{date expense.deletedAt "time"}} and doesn’t count towards any balance.</span>
+    <form method="post" action="/expenses/{{expense.id}}/restore">
+      {{> csrf}}
+      <button type="submit" class="sm soft">Restore it</button>
+    </form>
+  </div>
+{{/if}}
+
+<section class="card hero">
+  <div>
+    <h1>{{#if isPayment}}{{paymentLine}}{{else}}{{expense.description}}{{/if}}</h1>
+    <p class="big-amount">{{money expense.amountMinor}}</p>
+    <p class="meta">
+      <span>{{date expense.expenseDate}}</span>
+      {{#unless isPayment}}<span>{{expense.category}}</span><span>{{method}}</span>{{else}}<span>Payment</span>{{/unless}}
+    </p>
+  </div>
+  {{#unless deleted}}
+    <div class="actions">
+      {{#unless isPayment}}<a class="btn" href="/expenses/{{expense.id}}/edit">Edit</a>{{/unless}}
+      <a class="btn" href="/expenses/{{expense.id}}/delete">Delete</a>
+    </div>
+  {{/unless}}
+</section>
+
+{{#unless isPayment}}
+  <section class="card flush" aria-labelledby="paid-h">
+    <div class="card-head"><h2 id="paid-h">Paid by</h2></div>
+    <ul class="list">
+      {{#each paid}}
+        <li>{{avatar name}}<span class="grow">{{text}}</span><span class="amt">{{money amountMinor}}</span></li>
+      {{/each}}
+    </ul>
+  </section>
+
+  <section class="card flush" aria-labelledby="owed-h">
+    <div class="card-head"><h2 id="owed-h">Split between</h2></div>
+    <ul class="list">
+      {{#each owed}}
+        <li>
+          {{avatar name}}
+          <span class="grow">{{text}}{{#if detail}} <span class="tag">{{detail}}</span>{{/if}}</span>
+          <span class="amt">{{money amountMinor}}</span>
+        </li>
+      {{/each}}
+    </ul>
+  </section>
+{{/unless}}
+
+{{#if expense.notes}}
+  <section class="card" aria-labelledby="notes-h">
+    <div class="card-head"><h2 id="notes-h">Notes</h2></div>
+    <p class="notes">{{expense.notes}}</p>
+  </section>
+{{/if}}
+
+<section id="comments" class="card" aria-labelledby="comments-h">
+  <div class="card-head"><h2 id="comments-h">Comments</h2>{{#if comments.length}}<span class="aside">{{comments.length}}</span>{{/if}}</div>
+  {{#each comments}}
+    <div class="comment{{#if isMe}} mine{{/if}}">
+      {{avatar name "sm"}}
+      <div class="bubble">
+        <span class="by"><strong>{{#if isMe}}You{{else}}{{name}}{{/if}}</strong> · {{date createdAt "time"}}</span>
+        <p>{{body}}</p>
+      </div>
+    </div>
+  {{else}}
+    <p class="muted small">No comments yet.</p>
+  {{/each}}
+  <form method="post" action="/expenses/{{expense.id}}/comments" class="stack gap-top">
+    {{> csrf}}
+    <div class="field">
+      <label for="body" class="vh">Add a comment</label>
+      <textarea id="body" name="body" rows="2" maxlength="1000" required placeholder="Write a comment…"></textarea>
+    </div>
+    <div class="form-actions"><button type="submit" class="soft">Post comment</button></div>
+  </form>
+</section>
+
+{{#if history.length}}
+  <section class="card flush" aria-labelledby="hist-h">
+    <div class="card-head"><h2 id="hist-h">History</h2></div>
+    <ul class="feed">
+      {{#each history}}
+        <li>
+          {{avatar actorName "sm"}}
+          <div class="grow">
+            <div class="what"><strong>{{who}}</strong> {{text}}</div>
+            {{#if changes.length}}<ul class="changes">{{#each changes}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
+            <time datetime="{{createdAt}}">{{date createdAt "time"}}</time>
+          </div>
+        </li>
+      {{/each}}
+    </ul>
+  </section>
+{{/if}}

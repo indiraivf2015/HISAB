@@ -1,0 +1,31 @@
+<a href="/login" class="brand"><span class="brand-mark" aria-hidden="true">₹</span>Hisaab</a>
+
+{{#if invited}}
+  <div class="invite-banner">
+    <span class="icon" aria-hidden="true">+</span>
+    <span>You’ve been invited to a group. Log in with the account your admin gave you to join it.</span>
+  </div>
+{{/if}}
+
+<h1>Welcome back</h1>
+<p class="lead">Log in to see who owes what.</p>
+
+<form method="post" action="/login" class="stack" novalidate>
+  {{> csrf}}
+  <input type="hidden" name="next" value="{{next}}">
+  {{#if error}}
+    <div class="error-summary" role="alert" id="login-error"><p>{{error}}</p></div>
+  {{/if}}
+  <div class="field">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" value="{{email}}" autocomplete="username" required autofocus
+      placeholder="you@example.com" {{#if error}}aria-describedby="login-error"{{/if}}>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required>
+  </div>
+  <button type="submit" class="primary">Log in</button>
+</form>
+
+<p class="foot-note">There’s no sign-up here. Accounts are created by your admin. Ask them if you need one or forgot your password.</p>

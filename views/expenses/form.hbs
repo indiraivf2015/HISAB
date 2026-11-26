@@ -1,0 +1,118 @@
+<p class="crumbs"><a href="/groups/{{group.id}}">{{group.name}}</a></p>
+<div class="page-head"><div><h1>{{#if expense}}Edit expense{{else}}Add an expense{{/if}}</h1><p class="sub">{{#if expense}}Changes update everyone’s balances straight away.{{else}}In {{group.name}}. Everyone’s share is worked out as you type.{{/if}}</p></div></div>
+
+<form method="post" action="{{action}}" class="card stack expense-form" id="expense-form" novalidate>
+  {{> csrf}}
+  {{> form-errors}}
+
+  <div class="field">
+    <label for="description">Description</label>
+    <input type="text" id="description" name="description" value="{{values.description}}" maxlength="120" required
+      placeholder="Dinner at Bhatti" {{#unless expense}}autofocus{{/unless}}
+      {{#if errors.description}}aria-invalid="true" aria-describedby="description-error"{{/if}}>
+    {{> field-error id="description-error" msg=errors.description}}
+  </div>
+
+  <div class="two">
+    <div class="field">
+      <label for="amount">Amount (₹)</label>
+      <input type="text" inputmode="decimal" id="amount" name="amount" value="{{values.amount}}" autocomplete="off" required
+        placeholder="0.00" {{#if errors.amount}}aria-invalid="true" aria-describedby="amount-error"{{/if}}>
+      {{> field-error id="amount-error" msg=errors.amount}}
+    </div>
+    <div class="field">
+      <label for="date">Date</label>
+      <input type="date" id="date" name="date" value="{{values.date}}" required
+        {{#if errors.date}}aria-invalid="true" aria-describedby="date-error"{{/if}}>
+      {{> field-error id="date-error" msg=errors.date}}
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="category">Category</label>
+    <select id="category" name="category" {{#if errors.category}}aria-invalid="true" aria-describedby="category-error"{{/if}}>
+      {{#each categories}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{value}}</option>{{/each}}
+    </select>
+    {{> field-error id="category-error" msg=errors.category}}
+  </div>
+
+  <div class="field">
+    <label for="payer">Paid by</label>
+    <select id="payer" name="payer" {{#if errors.payers}}aria-invalid="true" aria-describedby="payers-error"{{/if}}>
+      {{#each rows}}<option value="{{id}}"{{#if (eq id ../values.payer)}} selected{{/if}}>{{#if isMe}}You{{else}}{{name}}{{/if}}</option>{{/each}}
+      <option value="multiple"{{#if multiple}} selected{{/if}}>Multiple people</option>
+    </select>
+    <div class="payers-multi" id="payers-multi">
+      <p class="hint">How much did each person put in? Leave it blank for anyone who didn’t pay.</p>
+      <ul class="split-rows">
+        {{#each rows}}
+          <li>
+            <label class="name" for="paid-{{id}}">{{avatar name "sm"}}{{name}}{{#if isMe}} <span class="muted">(you)</span>{{/if}}</label>
+            <span class="inputs">
+              <span class="unit">₹</span>
+              <input type="text" inputmode="decimal" id="paid-{{id}}" name="paid[{{id}}]" value="{{paid}}" autocomplete="off" data-paid
+                {{#if paidError}}aria-invalid="true" aria-describedby="paid-err-{{id}}"{{/if}}>
+            </span>
+            {{#if paidError}}<p class="field-error" id="paid-err-{{id}}">{{paidError}}</p>{{/if}}
+          </li>
+        {{/each}}
+      </ul>
+      <p class="status" id="paid-status" aria-live="polite"></p>
+    </div>
+    {{> field-error id="payers-error" msg=errors.payers}}
+  </div>
+
+  <fieldset>
+    <legend>Split</legend>
+    <div class="seg">
+      {{#each methods}}
+        <input type="radio" name="method" id="m-{{value}}" value="{{value}}"{{#if checked}} checked{{/if}}>
+        <label for="m-{{value}}">{{label}}</label>
+      {{/each}}
+    </div>
+
+    <ul class="split-rows" id="split-rows" {{#if errors.split}}aria-describedby="split-error"{{/if}}>
+      {{#each rows}}
+        <li data-user="{{id}}"{{#unless included}} class="off"{{/unless}}>
+          <label class="check name" for="inc-{{id}}">
+            <input type="checkbox" id="inc-{{id}}" name="include[{{id}}]" value="1"{{#if included}} checked{{/if}} data-include>
+            {{avatar name "sm"}}{{name}}{{#if isMe}} <span class="muted">(you)</span>{{/if}}{{#if former}}<span class="tag">left group</span>{{/if}}
+          </label>
+          <span class="inputs">
+            <span class="in in-exact">
+              <span class="unit">₹</span>
+              <input type="text" inputmode="decimal" name="exact[{{id}}]" value="{{exact}}" autocomplete="off" data-exact
+                aria-label="Amount for {{name}}"{{#if error}} aria-invalid="true" aria-describedby="err-{{id}}"{{/if}}>
+            </span>
+            <span class="in in-percent">
+              <input type="text" inputmode="decimal" name="percent[{{id}}]" value="{{percent}}" autocomplete="off" data-percent
+                aria-label="Percentage for {{name}}"{{#if error}} aria-invalid="true" aria-describedby="err-{{id}}"{{/if}}>
+              <span class="unit">%</span>
+            </span>
+            <span class="in in-shares">
+              <input type="text" inputmode="numeric" name="shares[{{id}}]" value="{{shares}}" autocomplete="off" data-shares
+                aria-label="Shares for {{name}}"{{#if error}} aria-invalid="true" aria-describedby="err-{{id}}"{{/if}}>
+              <span class="unit">shares</span>
+            </span>
+            <output class="share-out" data-share></output>
+          </span>
+          {{#if error}}<p class="field-error" id="err-{{id}}">{{error}}</p>{{/if}}
+        </li>
+      {{/each}}
+    </ul>
+    <p class="status" id="split-status" aria-live="polite"></p>
+    {{> field-error id="split-error" msg=errors.split}}
+  </fieldset>
+
+  <div class="field">
+    <label for="notes">Notes <span class="muted">(optional)</span></label>
+    <textarea id="notes" name="notes" maxlength="1000" rows="3"
+      {{#if errors.notes}}aria-invalid="true" aria-describedby="notes-error"{{/if}}>{{values.notes}}</textarea>
+    {{> field-error id="notes-error" msg=errors.notes}}
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="primary">{{#if expense}}Save changes{{else}}Save expense{{/if}}</button>
+    <a href="{{cancelHref}}">Cancel</a>
+  </div>
+</form>

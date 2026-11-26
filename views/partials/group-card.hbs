@@ -1,0 +1,13 @@
+<a class="group-card" href="/groups/{{id}}">
+  <span class="top">
+    <span class="tile h-{{hue name}}" aria-hidden="true">{{initial name}}</span>
+    <span>
+      <span class="name">{{name}}</span><br>
+      <span class="meta">{{pluralize memberCount "member"}}</span>
+    </span>
+  </span>
+  <span class="bottom">
+    <span class="faces">{{#each faces}}{{avatar this "sm"}}{{/each}}{{#if moreFaces}}<span class="more">+{{moreFaces}}</span>{{/if}}</span>
+    <span class="pill {{balance.tone}}">{{#if balance.amountMinor}}{{#if (eq balance.tone "pos")}}owed{{else}}you owe{{/if}} <span class="amt">{{money balance.amountMinor}}</span>{{else}}settled{{/if}}</span>
+  </span>
+</a>

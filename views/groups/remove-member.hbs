@@ -1,0 +1,23 @@
+<section class="card error-card">
+  {{avatar member.name "lg"}}
+  <h1 class="gap-top">{{#if isMe}}Leave {{group.name}}?{{else}}Remove {{member.name}}?{{/if}}</h1>
+
+  {{#if blocked}}
+    <p class="muted">{{balance.text}} <span class="amt {{balance.tone}}">{{money balance.amountMinor}}</span> in this group.
+      Only people with a zero balance can be removed, so nothing goes missing from anyone’s totals.</p>
+    <div class="form-actions">
+      <a class="btn primary" href="/groups/{{group.id}}/settle">Settle up first</a>
+      <a href="/groups/{{group.id}}#members">Back</a>
+    </div>
+  {{else}}
+    <p class="muted">
+      {{#if isMe}}You’ll stop seeing this group. Past expenses stay as they are, and you can rejoin with the share link.
+      {{else}}{{member.name}} won’t see this group any more. Past expenses stay as they are, and they can be added back later.{{/if}}
+    </p>
+    <form method="post" action="/groups/{{group.id}}/members/{{member.id}}/remove" class="form-actions">
+      {{> csrf}}
+      <button type="submit" class="danger">{{#if isMe}}Leave group{{else}}Remove {{member.name}}{{/if}}</button>
+      <a href="/groups/{{group.id}}#members">Cancel</a>
+    </form>
+  {{/if}}
+</section>

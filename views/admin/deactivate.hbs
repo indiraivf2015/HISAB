@@ -1,0 +1,10 @@
+<section class="card error-card">
+  {{avatar user.name "lg"}}
+  <h1 class="gap-top">Deactivate {{user.name}}?</h1>
+  <p class="muted">They’ll be logged out and won’t be able to log in. Their expenses, balances and comments stay exactly as they are, and you can reactivate them any time.</p>
+  <form method="post" action="/admin/users/{{user.id}}/deactivate" class="form-actions">
+    {{> csrf}}
+    <button type="submit" class="danger">Deactivate</button>
+    <a href="/admin/users">Cancel</a>
+  </form>
+</section>

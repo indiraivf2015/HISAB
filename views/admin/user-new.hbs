@@ -1,0 +1,44 @@
+{{> admin-tabs}}
+<div class="page-head">
+  <div>
+    <h1>Add a person</h1>
+    <p class="sub">They log in with the temporary password below and are asked to choose their own.</p>
+  </div>
+</div>
+
+<form method="post" action="/admin/users" class="card stack" novalidate>
+  {{> csrf}}
+  <div class="two">
+    <div class="field">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" value="{{values.name}}" maxlength="100" required autofocus
+        {{#if errors.name}}aria-invalid="true" aria-describedby="name-error"{{/if}}>
+      {{> field-error id="name-error" msg=errors.name}}
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" value="{{values.email}}" required autocomplete="off"
+        {{#if errors.email}}aria-invalid="true" aria-describedby="email-error"{{/if}}>
+      {{> field-error id="email-error" msg=errors.email}}
+    </div>
+  </div>
+  <fieldset>
+    <legend>Role</legend>
+    <ul class="choice-list">
+      <li><label class="choice" for="role-member"><input type="radio" id="role-member" name="role" value="member"{{#if (eq values.role "member")}} checked{{/if}}><span class="grow">Member<span class="sub">Can create groups and add expenses</span></span></label></li>
+      <li><label class="choice" for="role-admin"><input type="radio" id="role-admin" name="role" value="admin"{{#if (eq values.role "admin")}} checked{{/if}}><span class="grow">Admin<span class="sub">Can also add and manage people</span></span></label></li>
+    </ul>
+    {{> field-error id="role-error" msg=errors.role}}
+  </fieldset>
+  <div class="field">
+    <label for="password">Temporary password</label>
+    <input type="text" id="password" name="password" value="{{values.password}}" required autocomplete="off" spellcheck="false"
+      aria-describedby="password-hint{{#if errors.password}} password-error{{/if}}" {{#if errors.password}}aria-invalid="true"{{/if}}>
+    <p class="hint" id="password-hint">Pre-filled with a random one. Send it to them privately.</p>
+    {{> field-error id="password-error" msg=errors.password}}
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="primary">Add person</button>
+    <a href="/admin/users">Cancel</a>
+  </div>
+</form>

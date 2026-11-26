@@ -1,0 +1,37 @@
+{{> admin-tabs}}
+<div class="page-head">
+  <div>
+    <h1>All groups</h1>
+    <p class="sub">Read-only. To see inside a group you need to be a member of it.</p>
+  </div>
+</div>
+
+<section class="card flush">
+  {{#if groups.length}}
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th scope="col">Group</th><th scope="col">Created by</th><th scope="col" class="num">People</th><th scope="col" class="num">Expenses</th><th scope="col" class="num">Total spent</th></tr>
+        </thead>
+        <tbody>
+          {{#each groups}}
+            <tr>
+              <td>
+                <span class="who-cell">
+                  <span class="tile h-{{hue name}}" aria-hidden="true">{{initial name}}</span>
+                  <span><strong>{{name}}</strong><br><span class="muted small">{{date createdAt}}</span></span>
+                </span>
+              </td>
+              <td>{{creatorName}}</td>
+              <td class="num">{{memberCount}}</td>
+              <td class="num">{{expenseCount}}</td>
+              <td class="num amt">{{money totalMinor}}</td>
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+  {{else}}
+    <div class="empty"><span class="icon" aria-hidden="true">+</span><strong>No groups yet</strong><p>They’ll appear here once someone creates one.</p></div>
+  {{/if}}
+</section>

@@ -1,0 +1,12 @@
+<li>
+  {{avatar actorName "sm"}}
+  <div class="grow">
+    <div class="what">
+      <strong>{{who}}</strong> {{text}}{{#if subject}} {{#if href}}<a href="{{href}}">{{subject}}</a>{{else}}“{{subject}}”{{/if}}{{else}}{{#if href}} · <a href="{{href}}">details</a>{{/if}}{{/if}}{{#if groupName}} <span class="muted">in <a href="{{groupHref}}">{{groupName}}</a></span>{{/if}}
+    </div>
+    {{#if changes.length}}
+      <ul class="changes">{{#each changes}}<li>{{this}}</li>{{/each}}</ul>
+    {{/if}}
+    <time datetime="{{createdAt}}">{{date createdAt "time"}}</time>
+  </div>
+</li>

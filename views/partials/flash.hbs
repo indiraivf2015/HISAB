@@ -1,0 +1,10 @@
+{{#if flash.length}}
+  <div class="toasts">
+    {{#each flash}}
+      <div class="toast toast-{{type}}" role="{{#if (eq type "error")}}alert{{else}}status{{/if}}" data-toast="{{type}}">
+        <span class="dot" aria-hidden="true">{{#if (eq type "error")}}!{{else}}✓{{/if}}</span>
+        <span class="msg">{{text}}</span>
+      </div>
+    {{/each}}
+  </div>
+{{/if}}

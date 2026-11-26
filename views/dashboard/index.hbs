@@ -1,0 +1,50 @@
+<div class="page-head">
+  <div>
+    <h1>Hi, {{firstName}}</h1>
+    <p class="sub">{{#if net.amountMinor}}{{net.text}} <span class="amt {{net.tone}}">{{money net.amountMinor}}</span> overall.{{else}}You’re all square right now.{{/if}}</p>
+  </div>
+  <div class="actions"><a class="btn primary" href="/groups/new">New group</a></div>
+</div>
+
+<div class="stats">
+  <div class="stat{{#if owe}} neg{{/if}}">
+    <div class="stat-label">You owe</div>
+    <div class="stat-value{{#if owe}} neg{{/if}}">{{money owe}}</div>
+  </div>
+  <div class="stat{{#if owed}} pos{{/if}}">
+    <div class="stat-label">You are owed</div>
+    <div class="stat-value{{#if owed}} pos{{/if}}">{{money owed}}</div>
+  </div>
+  <div class="stat accent">
+    <div class="stat-label">Overall</div>
+    <div class="stat-value {{net.tone}}">{{#if net.amountMinor}}{{#if (eq net.tone "neg")}}−{{else}}+{{/if}}{{money net.amountMinor}}{{else}}Even{{/if}}</div>
+  </div>
+</div>
+
+<section class="card flush" aria-labelledby="people-h">
+  <div class="card-head"><h2 id="people-h">By person</h2><span class="aside">across all groups</span></div>
+  {{#if people.length}}
+    <ul class="list">
+      {{#each people}}{{> balance-line}}{{/each}}
+    </ul>
+  {{else}}
+    <div class="empty"><span class="icon" aria-hidden="true">✓</span><strong>All square</strong><p>Nobody owes anybody anything.</p></div>
+  {{/if}}
+</section>
+
+<section aria-labelledby="groups-h">
+  <div class="section-title"><h2 id="groups-h">Your groups</h2><a class="small" href="/groups">See all</a></div>
+  <div class="group-grid">
+    {{#each groups}}{{> group-card}}{{/each}}
+    <a class="new-card" href="/groups/new"><span class="plus" aria-hidden="true">+</span> New group</a>
+  </div>
+</section>
+
+{{#if recent.length}}
+  <section class="card flush" aria-labelledby="recent-h">
+    <div class="card-head"><h2 id="recent-h">Recently</h2><a class="small" href="/activity">All activity</a></div>
+    <ul class="feed">
+      {{#each recent}}{{> activity-item}}{{/each}}
+    </ul>
+  </section>
+{{/if}}

@@ -1,0 +1,70 @@
+<p class="crumbs"><a href="/groups/{{group.id}}">{{group.name}}</a></p>
+<div class="page-head">
+  <div>
+    <h1>Settle up</h1>
+    <p class="sub">Record a payment made outside Hisaab: cash, UPI, bank transfer.</p>
+  </div>
+</div>
+
+{{#if suggestions.length}}
+  <section class="card flush" aria-labelledby="sugg-h">
+    <div class="card-head"><h2 id="sugg-h">Suggested payments</h2><span class="aside">tap one to fill the form</span></div>
+    <ul class="list">
+      {{#each suggestions}}
+        <li>
+          {{avatar person}}
+          <span class="grow">{{text}} <span class="amt {{tone}}">{{money amountMinor}}</span></span>
+          <a class="go" href="{{settleHref}}">Use</a>
+        </li>
+      {{/each}}
+    </ul>
+  </section>
+{{else}}
+  <p class="notice info">Everyone in this group is settled up. You can still record a payment if you need to.</p>
+{{/if}}
+
+<form method="post" action="/groups/{{group.id}}/settle" class="card stack" novalidate>
+  {{> csrf}}
+  <div class="two">
+    <div class="field">
+      <label for="from">Who paid</label>
+      <select id="from" name="from" required {{#if errors.from}}aria-invalid="true" aria-describedby="from-error"{{/if}}>
+        <option value="">Pick someone</option>
+        {{#each fromOptions}}<option value="{{id}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+      {{> field-error id="from-error" msg=errors.from}}
+    </div>
+    <div class="field">
+      <label for="to">Paid to</label>
+      <select id="to" name="to" required {{#if errors.to}}aria-invalid="true" aria-describedby="to-error"{{/if}}>
+        <option value="">Pick someone</option>
+        {{#each toOptions}}<option value="{{id}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+      {{> field-error id="to-error" msg=errors.to}}
+    </div>
+  </div>
+  <div class="two">
+    <div class="field">
+      <label for="amount">Amount (₹)</label>
+      <input type="text" inputmode="decimal" id="amount" name="amount" value="{{values.amount}}" autocomplete="off" required
+        {{#if errors.amount}}aria-invalid="true" aria-describedby="amount-error"{{/if}}>
+      {{> field-error id="amount-error" msg=errors.amount}}
+    </div>
+    <div class="field">
+      <label for="date">Date</label>
+      <input type="date" id="date" name="date" value="{{values.date}}" required
+        {{#if errors.date}}aria-invalid="true" aria-describedby="date-error"{{/if}}>
+      {{> field-error id="date-error" msg=errors.date}}
+    </div>
+  </div>
+  <div class="field">
+    <label for="notes">Note <span class="muted">(optional)</span></label>
+    <input type="text" id="notes" name="notes" value="{{values.notes}}" maxlength="1000" placeholder="e.g. GPay ref 4471"
+      {{#if errors.notes}}aria-invalid="true" aria-describedby="notes-error"{{/if}}>
+    {{> field-error id="notes-error" msg=errors.notes}}
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="primary">Record payment</button>
+    <a href="/groups/{{group.id}}">Cancel</a>
+  </div>
+</form>

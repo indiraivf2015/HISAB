@@ -1,0 +1,17 @@
+{{#if adminTabs}}{{> admin-tabs}}{{/if}}
+<div class="page-head">
+  <div>
+    <h1>{{heading}}</h1>
+    <p class="sub">{{intro}}</p>
+  </div>
+</div>
+
+<section class="card flush">
+  {{#if items.length}}
+    <ul class="feed spaced">
+      {{#each items}}{{> activity-item}}{{/each}}
+    </ul>
+  {{else}}
+    <div class="empty"><span class="icon" aria-hidden="true">·</span><strong>Nothing yet</strong><p>Things people do in your groups will show up here.</p></div>
+  {{/if}}
+</section>

@@ -1,0 +1,15 @@
+<li class="exp{{#if isPayment}} is-payment{{/if}}{{#if deleted}} is-deleted{{/if}}">
+  <span class="date" aria-hidden="true"><span><b>{{day}}</b><span>{{mon}}</span></span></span>
+  <span>
+    <a class="title" href="/expenses/{{id}}">{{#if isPayment}}{{summary}}{{else}}{{description}}{{/if}}</a>
+    {{#if deleted}}<span class="tag">deleted</span>{{/if}}
+    <span class="sub">
+      <span class="vh">{{date date}} · </span>
+      {{#if isPayment}}Payment · {{money amountMinor}}{{else}}{{summary}} {{money amountMinor}} · {{category}}{{/if}}
+    </span>
+  </span>
+  <span class="mine">
+    <span class="label">{{mine.label}}</span>
+    {{#if mine.amountMinor}}<span class="amt {{mine.tone}}">{{money mine.amountMinor}}</span>{{/if}}
+  </span>
+</li>

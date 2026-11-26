@@ -1,0 +1,14 @@
+<section class="card join-card">
+  <span class="tile tile-lg h-{{hue group.name}}" aria-hidden="true">{{initial group.name}}</span>
+  <p class="muted small">You’ve been invited to join</p>
+  <h1>{{group.name}}</h1>
+  <div class="faces">
+    {{#each members}}{{avatar name}}{{/each}}{{#if more}}<span class="more">+{{more}}</span>{{/if}}
+  </div>
+  <p class="muted small">{{pluralize memberCount "member"}}</p>
+  <form method="post" action="/join/{{token}}" class="form-actions">
+    {{> csrf}}
+    <button type="submit" class="primary">Join group</button>
+    <a href="/">Not now</a>
+  </form>
+</section>

@@ -1,0 +1,9 @@
+<div class="page-head">
+  <div><h1>Groups</h1><p class="sub">Trips, flats, dinners: anything you share.</p></div>
+  <div class="actions"><a class="btn primary" href="/groups/new">New group</a></div>
+</div>
+
+<div class="group-grid">
+  {{#each groups}}{{> group-card}}{{/each}}
+  <a class="new-card" href="/groups/new"><span class="plus" aria-hidden="true">+</span> New group</a>
+</div>

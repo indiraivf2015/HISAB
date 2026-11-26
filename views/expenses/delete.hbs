@@ -1,0 +1,10 @@
+<section class="card error-card">
+  <span class="code">DELETE</span>
+  <h1>Delete {{#if isPayment}}this payment{{else}}“{{expense.description}}”{{/if}}?</h1>
+  <p class="muted">It stops counting towards everyone’s balances straight away. Nothing is lost: anyone in the group can restore it from its page.</p>
+  <form method="post" action="/expenses/{{expense.id}}/delete" class="form-actions">
+    {{> csrf}}
+    <button type="submit" class="danger">Delete</button>
+    <a href="/expenses/{{expense.id}}">Cancel</a>
+  </form>
+</section>

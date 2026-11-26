@@ -1,0 +1,37 @@
+<p class="crumbs"><a href="/groups">Groups</a></p>
+<div class="page-head"><div><h1>New group</h1><p class="sub">You can add people now, or share the group’s link later.</p></div></div>
+
+<form method="post" action="/groups" class="card stack" novalidate>
+  {{> csrf}}
+  <div class="field">
+    <label for="name">Group name</label>
+    <input type="text" id="name" name="name" value="{{values.name}}" maxlength="80" required autofocus
+      placeholder="Goa, March" {{#if errors.name}}aria-invalid="true" aria-describedby="name-error"{{/if}}>
+    {{> field-error id="name-error" msg=errors.name}}
+  </div>
+
+  <fieldset>
+    <legend>Who’s in it?</legend>
+    <p class="hint lead-hint">You’re added automatically.</p>
+    {{#if people.length}}
+      <ul class="choice-list">
+        {{#each people}}
+          <li>
+            <label class="choice" for="m-{{id}}">
+              <input type="checkbox" id="m-{{id}}" name="members[]" value="{{id}}"{{#if checked}} checked{{/if}}>
+              {{avatar name "sm"}}
+              <span class="grow">{{name}}<span class="sub">{{email}}</span></span>
+            </label>
+          </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p class="muted">Nobody else has an account yet. Ask your admin to add people.</p>
+    {{/if}}
+  </fieldset>
+
+  <div class="form-actions">
+    <button type="submit" class="primary">Create group</button>
+    <a href="/groups">Cancel</a>
+  </div>
+</form>
